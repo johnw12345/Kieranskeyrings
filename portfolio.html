@@ -8,6 +8,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Recoleta:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .portfolio-wrap { max-width: 1040px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1.5rem 0 2rem; }
+    .filter-btn { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid #374151; background: #161822; color: #e5e7eb; cursor: pointer; }
+    .filter-btn.active { background: #6366f1; border-color: #6366f1; color: #fff; }
+    .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    .card { background: #161822; border: 1px solid #262a3b; border-radius: 14px; overflow: hidden; cursor: pointer; text-align: left; }
+    .card-media { position: relative; height: 190px; background: #0f1118; }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge { position: absolute; top: 0.75rem; right: 0.75rem; background: rgba(15, 17, 24, 0.85); color: #f9fafb; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; }
+    .card-body { padding: 1rem 1.1rem 1.25rem; }
+    .card-body h3 { margin: 0.25rem 0 0.45rem; font-size: 1.1rem; }
+    .card-body p { margin: 0; font-size: 0.92rem; color: #cbd5e1; }
+    .upload-box { margin-top: 3rem; background: #161822; border: 1px solid #262a3b; border-radius: 14px; padding: 1.5rem; }
+    .upload-form { display: grid; gap: 0.85rem; margin-top: 1rem; }
+    .upload-form input, .upload-form select, .upload-form textarea { width: 100%; padding: 0.7rem 0.85rem; border-radius: 8px; border: 1px solid #374151; background: #0f1118; color: #f9fafb; font: inherit; }
+    .upload-form button { justify-self: start; padding: 0.7rem 1.25rem; border-radius: 8px; border: 0; background: #6366f1; color: #fff; font-weight: 600; cursor: pointer; }
+    dialog { max-width: 540px; width: calc(100% - 2rem); border: 1px solid #374151; border-radius: 14px; background: #161822; color: #f9fafb; padding: 1.25rem; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    dialog img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 0.85rem; }
+    .modal-close { margin-top: 1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #4b5563; background: transparent; color: #f9fafb; cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -21,131 +43,162 @@
     </div>
   </header>
 
-  <main class="container">
-    <div class="page-header">
+  <main class="portfolio-wrap">
+    <section class="hero" style="text-align:center;">
       <h1>Portfolio</h1>
       <p>Browse recent 3D modeling and custom fabrication projects. Click any item for more details.</p>
+    </section>
+
+    <div class="filters" role="tablist" aria-label="Filter portfolio items">
+      <button class="filter-btn active" data-filter="All">All</button>
+      <button class="filter-btn" data-filter="Miniatures">Miniatures</button>
+      <button class="filter-btn" data-filter="Desk & Decor">Desk &amp; Decor</button>
+      <button class="filter-btn" data-filter="Keychains">Keychains</button>
     </div>
 
-    <div class="filters" id="filters">
-      <button class="filter-btn active" data-filter="all">All</button>
-      <button class="filter-btn" data-filter="miniatures">Miniatures</button>
-      <button class="filter-btn" data-filter="decor">Desk &amp; Decor</button>
-      <button class="filter-btn" data-filter="keychains">Keychains</button>
-    </div>
+    <div class="portfolio-grid" id="portfolio-grid"></div>
 
-    <div class="grid" id="grid"></div>
+    <section class="upload-box" id="add-creation">
+      <h2>Add a New Creation (Draft Preview)</h2>
+      <p style="color:#cbd5e1;font-size:0.92rem;margin:0.35rem 0 0;">
+        Previews and saves on this device only. To publish for all visitors, upload the image to <code>assets/portfolio/</code> on GitHub and add it to the items list.
+      </p>
+      <form class="upload-form" id="creation-form">
+        <input id="c-title" type="text" placeholder="Creation name (e.g. Articulated Fidget Dragon)" required />
+        <select id="c-cat">
+          <option value="Keychains">Keychains</option>
+          <option value="Miniatures">Miniatures</option>
+          <option value="Desk & Decor">Desk &amp; Decor</option>
+        </select>
+        <textarea id="c-desc" rows="3" placeholder="Description, material, colour, print time..." required></textarea>
+        <input id="c-photo" type="file" accept="image/*" required />
+        <button type="submit">Add to Portfolio</button>
+      </form>
+    </section>
   </main>
 
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
-      <h3 id="modalTitle"></h3>
-      <div class="meta" id="modalMeta"></div>
-      <p id="modalDesc"></p>
-      <a href="booking.html" class="btn">Book Similar Piece</a>
-    </div>
-  </div>
+  <dialog id="item-modal">
+    <img id="m-img" src="" alt="" />
+    <div id="m-cat" style="font-size:0.85rem;color:#a5b4fc;"></div>
+    <h3 id="m-title" style="margin:0.25rem 0 0.5rem;"></h3>
+    <p id="m-desc" style="margin:0;color:#e5e7eb;"></p>
+    <button class="modal-close" id="m-close" type="button">Close</button>
+  </dialog>
 
-  <footer>
-    &copy; 2026 Kieran. All rights reserved.
-  </footer>
+  <footer>&copy; 2026 Kieran. All rights reserved.</footer>
 
   <script>
-    const projects = [
+    const STORAGE_KEY = "kieran_portfolio_drafts_v1";
+    const defaultItems = [
       {
         title: "Sci-Fi Vehicle Models",
-        category: "miniatures",
-        label: "Miniatures",
-        desc: "High-detail futuristic crafts and armored transports modeled for resin printing, display shelves, and tabletop wargaming.",
-        gradient: "linear-gradient(135deg, #1e3a8a, #3b82f6)",
-        icon: "🚀"
+        category: "Miniatures",
+        image: "assets/portfolio/scifi-rocket.jpg",
+        description: "High-detail futuristic crafts and armored transports modeled for resin printing, display shelves, and tabletop wargaming."
       },
       {
         title: "Geometric Desk Ornaments",
-        category: "decor",
-        label: "Desk & Decor",
-        desc: "Minimalist sculptural pieces featuring clean facets and balanced proportions, designed to elevate modern workspaces.",
-        gradient: "linear-gradient(135deg, #0f766e, #14b8a6)",
-        icon: "◆"
+        category: "Desk & Decor",
+        image: "assets/portfolio/geometric-decor.jpg",
+        description: "Minimalist sculptural pieces featuring clean facets and balanced proportions, designed to elevate modern workspaces."
       },
       {
         title: "Personalized Logo Keychains",
-        category: "keychains",
-        label: "Keychains",
-        desc: "Durable, crisp multi-color custom keychains tailored for small businesses, creators, events, and branded giveaways.",
-        gradient: "linear-gradient(135deg, #6d28d9, #a855f7)",
-        icon: "🔑"
+        category: "Keychains",
+        image: "assets/portfolio/logo-keychains.jpg",
+        description: "Durable, crisp multi-color custom keychains tailored for small businesses, creators, events, and branded giveaways."
       },
       {
         title: "Custom D&D Character Models",
-        category: "miniatures",
-        label: "Miniatures",
-        desc: "Bespoke hero and NPC miniatures sculpted to match your campaign's exact gear, poses, and tabletop scale.",
-        gradient: "linear-gradient(135deg, #991b1b, #ef4444)",
-        icon: "⚔️"
+        category: "Miniatures",
+        image: "assets/portfolio/dnd-miniatures.jpg",
+        description: "Bespoke hero and NPC miniatures sculpted to match your campaign's exact gear, poses, and tabletop scale."
       },
       {
         title: "Whimsical Animal Keyrings",
-        category: "keychains",
-        label: "Keychains",
-        desc: "Charming, pocket-sized animal companions with smooth finishes—ideal as gifts or collectible everyday accessories.",
-        gradient: "linear-gradient(135deg, #b45309, #f59e0b)",
-        icon: "🦊"
+        category: "Keychains",
+        image: "assets/portfolio/animal-keyrings.jpg",
+        description: "Charming, pocket-sized animal companions with smooth finishes—ideal as gifts or collectible everyday accessories."
       },
       {
         title: "Fantasy Creature Figurines",
-        category: "miniatures",
-        label: "Miniatures",
-        desc: "Dragons, beasts, and mythical monsters crafted with intricate textures ready for priming and hand-painting.",
-        gradient: "linear-gradient(135deg, #3730a3, #6366f1)",
-        icon: "🐉"
+        category: "Miniatures",
+        image: "assets/portfolio/fantasy-dragon.jpg",
+        description: "Dragons, beasts, and mythical monsters crafted with intricate textures ready for priming and hand-painting."
       }
     ];
 
-    const grid = document.getElementById("grid");
-    const modalBackdrop = document.getElementById("modalBackdrop");
+    const drafts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let items = [...drafts, ...defaultItems];
+    let activeFilter = "All";
 
-    function renderGrid(filter = "all") {
-      const items = filter === "all" ? projects : projects.filter(p => p.category === filter);
-      grid.innerHTML = items.map(p => `
-        <article class="card" data-title="${p.title}">
-          <div class="card-image" style="background: ${p.gradient}">
-            <span>${p.icon}</span>
-            <span class="badge">${p.label}</span>
+    const grid = document.getElementById("portfolio-grid");
+    const modal = document.getElementById("item-modal");
+
+    function render() {
+      const visible = activeFilter === "All"
+        ? items
+        : items.filter((item) => item.category === activeFilter);
+
+      grid.innerHTML = "";
+      visible.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-media">
+            <img src="${item.image}" alt="${item.title}" />
+            <span class="badge">${item.category}</span>
           </div>
           <div class="card-body">
-            <h3>${p.title}</h3>
-            <p>${p.desc}</p>
+            <h3>${item.title}</h3>
+            <p>${item.description}</p>
           </div>
-        </article>
-      `).join("");
-
-      grid.querySelectorAll(".card").forEach(card => {
+        `;
         card.addEventListener("click", () => {
-          const project = projects.find(p => p.title === card.dataset.title);
-          document.getElementById("modalTitle").textContent = project.title;
-          document.getElementById("modalMeta").textContent = `Category: ${project.label}`;
-          document.getElementById("modalDesc").textContent = project.desc;
-          modalBackdrop.classList.add("open");
+          document.getElementById("m-img").src = item.image;
+          document.getElementById("m-img").alt = item.title;
+          document.getElementById("m-cat").textContent = item.category;
+          document.getElementById("m-title").textContent = item.title;
+          document.getElementById("m-desc").textContent = item.description;
+          modal.showModal();
         });
+        grid.appendChild(card);
       });
     }
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        renderGrid(btn.dataset.filter);
+        activeFilter = btn.dataset.filter;
+        render();
       });
     });
 
-    document.getElementById("modalClose").addEventListener("click", () => modalBackdrop.classList.remove("open"));
-    modalBackdrop.addEventListener("click", e => {
-      if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+    document.getElementById("m-close").addEventListener("click", () => modal.close());
+
+    document.getElementById("creation-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = document.getElementById("c-photo").files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const newItem = {
+          title: document.getElementById("c-title").value.trim(),
+          category: document.getElementById("c-cat").value,
+          description: document.getElementById("c-desc").value.trim(),
+          image: reader.result
+        };
+        const updatedDrafts = [newItem, ...drafts].slice(0, 10);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDrafts)); } catch {}
+        items = [newItem, ...items];
+        render();
+        e.target.reset();
+      };
+      reader.readAsDataURL(file);
     });
 
-    renderGrid();
+    render();
   </script>
 </body>
 </html>
