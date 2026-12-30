@@ -25,180 +25,199 @@
     .upload-form { display: grid; gap: 0.85rem; margin-top: 1rem; }
     .upload-form input, .upload-form select, .upload-form textarea { width: 100%; padding: 0.7rem 0.85rem; border-radius: 8px; border: 1px solid #374151; background: #0f1118; color: #f9fafb; font: inherit; }
     .upload-form button { justify-self: start; padding: 0.7rem 1.25rem; border-radius: 8px; border: 0; background: #6366f1; color: #fff; font-weight: 600; cursor: pointer; }
-    dialog { max-width: 540px; width: calc(100% - 2rem); border: 1px solid #374151; border-radius: 14px; background: #161822; color: #f9fafb; padding: 1.25rem; }
+    dialog {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      max-width: min(540px, calc(100% - 2rem));
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid #374151;
+      border-radius: 14px;
+      background: #161822;
+      color: #f9fafb;
+      padding: 1.25rem;
+    }
     dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
     dialog img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 0.85rem; }
     .modal-close { margin-top: 1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #4b5563; background: transparent; color: #f9fafb; cursor: pointer; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="nav-container">
-      <a href="index.html" class="logo">Kieran.</a>
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="portfolio.html" class="active">Portfolio</a>
-        <a href="booking.html">Booking</a>
-      </nav>
-    </div>
-  </header>
+<header>
+  <div class="nav-container">
+    <a href="index.html" class="logo">Kieran.</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html" class="active">Portfolio</a>
+      <a href="booking.html">Booking</a>
+    </nav>
+  </div>
+</header>
 
-  <main class="portfolio-wrap">
-    <section class="hero" style="text-align:center;">
-      <h1>Portfolio</h1>
-      <p>Browse recent 3D modeling and custom fabrication projects. Click any item for more details.</p>
-    </section>
+<main class="portfolio-wrap">
+  <section class="hero" style="text-align:center;">
+    <h1>Portfolio</h1>
+    <p>Browse recent 3D modeling and custom fabrication projects. Click any item for more details.</p>
+  </section>
 
-    <div class="filters" role="tablist" aria-label="Filter portfolio items">
-      <button class="filter-btn active" data-filter="All">All</button>
-      <button class="filter-btn" data-filter="Miniatures">Miniatures</button>
-      <button class="filter-btn" data-filter="Desk & Decor">Desk &amp; Decor</button>
-      <button class="filter-btn" data-filter="Keychains">Keychains</button>
-    </div>
+  <div class="filters" role="tablist" aria-label="Filter portfolio items">
+    <button class="filter-btn active" data-filter="All">All</button>
+    <button class="filter-btn" data-filter="Miniatures">Miniatures</button>
+    <button class="filter-btn" data-filter="Desk &amp; Decor">Desk &amp; Decor</button>
+    <button class="filter-btn" data-filter="Keychains">Keychains</button>
+  </div>
 
-    <div class="portfolio-grid" id="portfolio-grid"></div>
+  <div class="portfolio-grid" id="portfolio-grid"></div>
 
-    <section class="upload-box" id="add-creation">
-      <h2>Add a New Creation (Draft Preview)</h2>
-      <p style="color:#cbd5e1;font-size:0.92rem;margin:0.35rem 0 0;">
-        Previews and saves on this device only. To publish for all visitors, upload the image to <code>assets/portfolio/</code> on GitHub and add it to the items list.
-      </p>
-      <form class="upload-form" id="creation-form">
-        <input id="c-title" type="text" placeholder="Creation name (e.g. Articulated Fidget Dragon)" required />
-        <select id="c-cat">
-          <option value="Keychains">Keychains</option>
-          <option value="Miniatures">Miniatures</option>
-          <option value="Desk & Decor">Desk &amp; Decor</option>
-        </select>
-        <textarea id="c-desc" rows="3" placeholder="Description, material, colour, print time..." required></textarea>
-        <input id="c-photo" type="file" accept="image/*" required />
-        <button type="submit">Add to Portfolio</button>
-      </form>
-    </section>
-  </main>
+  <section class="upload-box" id="add-creation">
+    <h2>Add a New Creation (Draft Preview)</h2>
+    <p style="color:#cbd5e1;font-size:0.92rem;margin:0.35rem 0 0;">
+      Previews and saves on this device only. To publish for all visitors, upload the image to <code>assets/portfolio/</code> on GitHub and add it to the items list.
+    </p>
+    <form class="upload-form" id="creation-form">
+      <input id="c-title" type="text" placeholder="Creation name (e.g. Articulated Fidget Dragon)" required />
+      <select id="c-cat">
+        <option value="Keychains">Keychains</option>
+        <option value="Miniatures">Miniatures</option>
+        <option value="Desk &amp; Decor">Desk &amp; Decor</option>
+      </select>
+      <textarea id="c-desc" rows="3" placeholder="Description, material, colour, print time..." required></textarea>
+      <input id="c-photo" type="file" accept="image/*" required />
+      <button type="submit">Add to Portfolio</button>
+    </form>
+  </section>
+</main>
 
-  <dialog id="item-modal">
-    <img id="m-img" src="" alt="" />
-    <div id="m-cat" style="font-size:0.85rem;color:#a5b4fc;"></div>
-    <h3 id="m-title" style="margin:0.25rem 0 0.5rem;"></h3>
-    <p id="m-desc" style="margin:0;color:#e5e7eb;"></p>
-    <button class="modal-close" id="m-close" type="button">Close</button>
-  </dialog>
+<dialog id="item-modal">
+  <img id="m-img" src="" alt="" />
+  <div id="m-cat" style="font-size:0.85rem;color:#a5b4fc;"></div>
+  <h3 id="m-title" style="margin:0.25rem 0 0.5rem;"></h3>
+  <p id="m-desc" style="margin:0;color:#e5e7eb;"></p>
+  <button class="modal-close" id="m-close" type="button">Close</button>
+</dialog>
 
-  <footer>&copy; 2026 Kieran. All rights reserved.</footer>
+<footer>&copy; 2026 Kieran. All rights reserved.</footer>
 
-  <script>
-    const STORAGE_KEY = "kieran_portfolio_drafts_v1";
-    const defaultItems = [
-      {
-        title: "Sci-Fi Vehicle Models",
-        category: "Miniatures",
-        image: "assets/portfolio/scifi-rocket.jpg",
-        description: "High-detail futuristic crafts and armored transports modeled for resin printing, display shelves, and tabletop wargaming."
-      },
-      {
-        title: "Geometric Desk Ornaments",
-        category: "Desk & Decor",
-        image: "assets/portfolio/geometric-decor.jpg",
-        description: "Minimalist sculptural pieces featuring clean facets and balanced proportions, designed to elevate modern workspaces."
-      },
-      {
-        title: "Personalized Logo Keychains",
-        category: "Keychains",
-        image: "assets/portfolio/logo-keychains.jpg",
-        description: "Durable, crisp multi-color custom keychains tailored for small businesses, creators, events, and branded giveaways."
-      },
-      {
-        title: "Custom D&D Character Models",
-        category: "Miniatures",
-        image: "assets/portfolio/dnd-miniatures.jpg",
-        description: "Bespoke hero and NPC miniatures sculpted to match your campaign's exact gear, poses, and tabletop scale."
-      },
-      {
-        title: "Whimsical Animal Keyrings",
-        category: "Keychains",
-        image: "assets/portfolio/animal-keyrings.jpg",
-        description: "Charming, pocket-sized animal companions with smooth finishes—ideal as gifts or collectible everyday accessories."
-      },
-      {
-        title: "Fantasy Creature Figurines",
-        category: "Miniatures",
-        image: "assets/portfolio/fantasy-dragon.jpg",
-        description: "Dragons, beasts, and mythical monsters crafted with intricate textures ready for priming and hand-painting."
-      }
-    ];
+<script>
+const STORAGE_KEY = "kieran_portfolio_drafts_v1";
+const defaultItems = [
+  {
+    title: "Sci-Fi Vehicle Models",
+    category: "Miniatures",
+    image: "assets/portfolio/scifi-rocket.jpg",
+    description: "High-detail futuristic crafts and armored transports modeled for resin printing, display shelves, and tabletop wargaming."
+  },
+  {
+    title: "Geometric Desk Ornaments",
+    category: "Desk & Decor",
+    image: "assets/portfolio/geometric-decor.jpg",
+    description: "Minimalist sculptural pieces featuring clean facets and balanced proportions, designed to elevate modern workspaces."
+  },
+  {
+    title: "Personalized Logo Keychains",
+    category: "Keychains",
+    image: "assets/portfolio/logo-keychains.jpg",
+    description: "Durable, crisp multi-color custom keychains tailored for small businesses, creators, events, and branded giveaways."
+  },
+  {
+    title: "Custom D&D Character Models",
+    category: "Miniatures",
+    image: "assets/portfolio/dnd-miniatures.jpg",
+    description: "Bespoke hero and NPC miniatures sculpted to match your campaign's exact gear, poses, and tabletop scale."
+  },
+  {
+    title: "Whimsical Animal Keyrings",
+    category: "Keychains",
+    image: "assets/portfolio/animal-keyrings.jpg",
+    description: "Charming, pocket-sized animal companions with smooth finishes—ideal as gifts or collectible everyday accessories."
+  },
+  {
+    title: "Fantasy Creature Figurines",
+    category: "Miniatures",
+    image: "assets/portfolio/fantasy-dragon.jpg",
+    description: "Dragons, beasts, and mythical monsters crafted with intricate textures ready for priming and hand-painting."
+  }
+];
 
-    const drafts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let items = [...drafts, ...defaultItems];
-    let activeFilter = "All";
+const drafts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+let items = [...drafts, ...defaultItems];
+let activeFilter = "All";
 
-    const grid = document.getElementById("portfolio-grid");
-    const modal = document.getElementById("item-modal");
+const grid = document.getElementById("portfolio-grid");
+const modal = document.getElementById("item-modal");
 
-    function render() {
-      const visible = activeFilter === "All"
-        ? items
-        : items.filter((item) => item.category === activeFilter);
+function render() {
+  const visible = activeFilter === "All"
+    ? items
+    : items.filter((item) => item.category === activeFilter);
 
-      grid.innerHTML = "";
-      visible.forEach((item) => {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-media">
-            <img src="${item.image}" alt="${item.title}" />
-            <span class="badge">${item.category}</span>
-          </div>
-          <div class="card-body">
-            <h3>${item.title}</h3>
-            <p>${item.description}</p>
-          </div>
-        `;
-        card.addEventListener("click", () => {
-          document.getElementById("m-img").src = item.image;
-          document.getElementById("m-img").alt = item.title;
-          document.getElementById("m-cat").textContent = item.category;
-          document.getElementById("m-title").textContent = item.title;
-          document.getElementById("m-desc").textContent = item.description;
-          modal.showModal();
-        });
-        grid.appendChild(card);
-      });
-    }
-
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeFilter = btn.dataset.filter;
-        render();
-      });
+  grid.innerHTML = "";
+  visible.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-media">
+        <img src="${item.image}" alt="${item.title}" />
+        <span class="badge">${item.category}</span>
+      </div>
+      <div class="card-body">
+        <h3>${item.title}</h3>
+        <p>${item.description}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      document.getElementById("m-img").src = item.image;
+      document.getElementById("m-img").alt = item.title;
+      document.getElementById("m-cat").textContent = item.category;
+      document.getElementById("m-title").textContent = item.title;
+      document.getElementById("m-desc").textContent = item.description;
+      modal.showModal();
     });
+    grid.appendChild(card);
+  });
+}
 
-    document.getElementById("m-close").addEventListener("click", () => modal.close());
-
-    document.getElementById("creation-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const file = document.getElementById("c-photo").files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const newItem = {
-          title: document.getElementById("c-title").value.trim(),
-          category: document.getElementById("c-cat").value,
-          description: document.getElementById("c-desc").value.trim(),
-          image: reader.result
-        };
-        const updatedDrafts = [newItem, ...drafts].slice(0, 10);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDrafts)); } catch {}
-        items = [newItem, ...items];
-        render();
-        e.target.reset();
-      };
-      reader.readAsDataURL(file);
-    });
-
+document.querySelectorAll(".filter-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
     render();
-  </script>
+  });
+});
+
+document.getElementById("m-close").addEventListener("click", () => modal.close());
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) modal.close();
+});
+
+document.getElementById("creation-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const file = document.getElementById("c-photo").files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const newItem = {
+      title: document.getElementById("c-title").value.trim(),
+      category: document.getElementById("c-cat").value,
+      description: document.getElementById("c-desc").value.trim(),
+      image: reader.result
+    };
+    const updatedDrafts = [newItem, ...drafts].slice(0, 10);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDrafts)); } catch {}
+    items = [newItem, ...items];
+    render();
+    e.target.reset();
+  };
+  reader.readAsDataURL(file);
+});
+
+render();
+</script>
 </body>
 </html>
+```[cite: 2, 3]
