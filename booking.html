@@ -213,3 +213,138 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    button[type="submit"]:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Kieran.</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="booking.html" class="active">Booking</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Book a Commission</h1>
+      <p>Choose a service and pick a preferred consultation date. All guide prices are in GBP.</p>
+    </section>
+
+    <div class="grid">
+      <!-- Left Column: Services -->
+      <section class="card">
+        <h2>Services &amp; Guide Prices</h2>
+
+        <div class="service-item">
+          <div>
+            <h3>Custom D&amp;D Character Model</h3>
+            <p>30 min consultation + custom sculpt</p>
+          </div>
+          <span class="price">From £35</span>
+        </div>
+
+        <div class="service-item">
+          <div>
+            <h3>Sci-Fi Vehicle / Fantasy Figurine</h3>
+            <p>Detailed display or tabletop model</p>
+          </div>
+          <span class="price">From £55</span>
+        </div>
+
+        <div class="service-item">
+          <div>
+            <h3>Geometric Desk Ornament</h3>
+            <p>Made-to-order sculptural decor piece</p>
+          </div>
+          <span class="price">From £25</span>
+        </div>
+
+        <div class="service-item">
+          <div>
+            <h3>Logo Keychains (Batch of 20)</h3>
+            <p>Custom multi-color branded keychains</p>
+          </div>
+          <span class="price">From £45</span>
+        </div>
+      </section>
+
+      <!-- Right Column: Booking Form -->
+      <section class="card">
+        <h2>Request a Slot</h2>
+
+        <form action="mailto:john.wilson@sky.uk?subject=New%20Booking%20Request" method="POST" enctype="text/plain">
+          <div class="form-group">
+            <label for="service">Service</label>
+            <select id="service" name="Service" required>
+              <option value="">Select a service...</option>
+              <option value="Custom D&D Character Model">Custom D&amp;D Character Model</option>
+              <option value="Sci-Fi Vehicle / Fantasy Figurine">Sci-Fi Vehicle / Fantasy Figurine</option>
+              <option value="Geometric Desk Ornament">Geometric Desk Ornament</option>
+              <option value="Logo Keychains (Batch of 20)">Logo Keychains (Batch of 20)</option>
+              <option value="Other Custom Project">Other Custom Project</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Preferred Date</label>
+              <input type="date" id="date" name="Preferred Date" required>
+            </div>
+            <div class="form-group">
+              <label for="time">Preferred Time</label>
+              <select id="time" name="Preferred Time" required>
+                <option value="">Select time...</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="2:00 PM">2:00 PM</option>
+                <option value="4:00 PM">4:00 PM</option>
+                <option value="6:00 PM">6:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="Name" placeholder="Jane Doe" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="Email" placeholder="jane@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Project Notes</label>
+            <textarea id="notes" name="Project Notes" placeholder="Size, colors, reference links, or deadline..."></textarea>
+          </div>
+
+          <button type="submit">Confirm Booking Request</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 Kieran. All rights reserved.
+  </footer>
+
+</body>
+</html>
